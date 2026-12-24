@@ -1,0 +1,7 @@
+CREATE ROLE app_owner LOGIN PASSWORD 'devowner';
+CREATE ROLE app_rw    LOGIN PASSWORD 'devrw';
+CREATE ROLE app_ro    LOGIN PASSWORD 'devro';
+CREATE EXTENSION IF NOT EXISTS vector;
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+ALTER SCHEMA public OWNER TO app_owner;    
+GRANT USAGE ON SCHEMA public TO app_rw, app_ro;

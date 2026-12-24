@@ -1,0 +1,51 @@
+name: complaintiq-data
+services:
+  postgres:
+    image: pgvector/pgvector:${PG_TAG}            # e.g. 0.8.x-pg17
+    environment:
+      POSTGRES_DB: complaintiq
+      POSTGRES_USER: ${PG_SUPERUSER}
+      POSTGRES_PASSWORD: ${PG_SUPERPASS}
+    command: >
+      postgres -c shared_buffers=2GB -c effective_cache_size=6GB -c maintenance_work_mem=1GB
+               -c work_mem=32MB -c max_connections=200 -c shared_preload_libraries=pg_stat_statements
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U ${PG_SUPERUSER}"], interval: 5s, retries: 20 }
+
+  redis:
+    image: redis:${REDIS_TAG}                     # e.g. 8.x
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD} --maxmemory 2gb --maxmemory-policy volatile-lru
+    ports: ["6379:6379"]
+    volumes: [redisdata:/data]
+    healthcheck: { test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"], interval: 5s }
+
+  redpanda:
+    image: docker.redpanda.com/redpandadata/redpanda:${REDPANDA_TAG}
+    command:
+      - redpanda start
+      - --mode dev-container
+      - --smp 1
+      - --memory 2G
+      - --kafka-addr internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr internal://redpanda:9092,external://${KAFKA_ADVERTISED_HOST}:19092
+      - --schema-registry-addr internal://0.0.0.0:8081,external://0.0.0.0:18081
+      - --rpc-addr redpanda:33145
+      - --advertise-rpc-addr redpanda:33145
+    ports: ["19092:19092", "127.0.0.1:9644:9644"]
+    volumes: [rpdata:/var/lib/redpanda/data]
+    healthcheck: { test: ["CMD-SHELL", "rpk cluster health | grep -E 'Healthy:.+true'"], interval: 10s }
+
+  redpanda-console:
+    image: docker.redpanda.com/redpandadata/console:${RP_CONSOLE_TAG}
+    environment: { KAFKA_BROKERS: redpanda:9092 }
+    ports: ["8085:8080"]
+    depends_on: [redpanda]
+
+  tei-embed:                                      # CPU image while on the laptop; same HTTP API as GPU image
+    image: ghcr.io/huggingface/text-embeddings-inference:${TEI_CPU_TAG}
+    command: --model-id BAAI/bge-m3 --max-client-batch-size 64
+    ports: ["8003:80"]
+    volumes: [hfcache:/data]
+
+volumes: { pgdata: {}, redisdata: {}, rpdata: {}, hfcache: {} }
