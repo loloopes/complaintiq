@@ -48,3 +48,8 @@ dev = [
     "ruff>=0.17.8",
     "testcontainers>=4.16.0",
 ]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+asyncio_default_fixture_loop_scope = "module"
+asyncio_default_test_loop_scope = "module"

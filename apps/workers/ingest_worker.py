@@ -107,7 +107,9 @@ class IngestProcessor:
                 .first()
             )
 
-        if doc is None or doc["status"] != "pending":
+        if doc is None:
+            raise PermanentError(f"Document {doc_id} v{version} not found")
+        if doc["status"] != "pending":
             await self._mark_processed_only(event)
             return "stale"
 

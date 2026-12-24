@@ -132,6 +132,15 @@ async def _process_record(
                 "worker.processed", event_id=str(event.event_id), outcome=outcome, **ctx
             )
             return
+        except PermanentError as exc:
+            last_error = exc
+            log.error(
+                "worker.permanent_error",
+                event_id=str(event.event_id),
+                error=repr(exc),
+                **ctx,
+            )
+            break
         except Exception as exc:  # noqa: BLE001 - any failure is retried, then DLQ'd
             last_error = exc
             log.warning(
