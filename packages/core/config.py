@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6379/0"
     kafka_bootstrap_servers: str = "localhost:19092"
     tei_embed_url: str = "http://localhost:8003"
+    embed_tokenizer: str = "BAAI/bge-m3"
+    embed_dim: int = 1024
 
 
 @lru_cache(maxsize=1)

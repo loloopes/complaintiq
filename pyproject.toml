@@ -13,6 +13,7 @@ dependencies = [
     "asyncpg>=0.32.0",
     "fastapi>=0.168.4",
     "httpx>=0.29.0",
+    "langchain-text-splitters>=1.2.0",
     "lxml>=6.2.1",
     "orjson>=3.13.0",
     "pandas>=2.2.0",
@@ -26,6 +27,7 @@ dependencies = [
     "sse-starlette>=4.0.1",
     "structlog>=26.1.0",
     "tenacity>=9.2.1",
+    "tokenizers>=1.0.1",
     "uvicorn[standard]>=0.58.0",
 ]
 
