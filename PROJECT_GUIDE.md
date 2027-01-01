@@ -631,15 +631,17 @@ in `data/raw/MANIFEST.json` (data lineage).
 and `cfpb_50k.parquet`.
 5. Validate with **Pandera** (fail the script on any violation):
    ```python
-   schema = pa.DataFrameSchema({
-       "complaint_id": pa.Column(int, unique=True),
-       "date_received": pa.Column(pa.Date),
-       "product": pa.Column(str, pa.Check.str_length(min_value=1)),
-       "company": pa.Column(str, pa.Check.str_length(min_value=1)),
-       "state": pa.Column(str, pa.Check.str_matches(r"^[A-Z]{2}$"), nullable=True),
-       "narrative": pa.Column(str, pa.Check.str_length(min_value=20)),
-       "split": pa.Column(str, pa.Check.isin(["corpus", "dev", "test"])),
-   })
+   schema = pa.DataFrameSchema(
+       {
+           "complaint_id": pa.Column(int, unique=True),
+           "date_received": pa.Column(pa.Date),
+           "product": pa.Column(str, pa.Check.str_length(min_value=1)),
+           "company": pa.Column(str, pa.Check.str_length(min_value=1)),
+           "state": pa.Column(str, pa.Check.str_matches(r"^[A-Z]{2}$"), nullable=True),
+           "narrative": pa.Column(str, pa.Check.str_length(min_value=20)),
+           "split": pa.Column(str, pa.Check.isin(["corpus", "dev", "test"])),
+       }
+   )
    ```
 6. Write a short data profile (row counts per product/year/split, narrative length percentiles) to
 `docs/data-profile.md`.
