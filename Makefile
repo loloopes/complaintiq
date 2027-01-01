@@ -1,4 +1,4 @@
-.PHONY: up-data down-data migrate lint test accept-real data-dev api relay ingest-worker delete-worker dlq-replay
+.PHONY: up-data down-data migrate lint test accept-real data-dev index-hnsw secrets-encrypt secrets-decrypt api relay ingest-worker delete-worker dlq-replay
 
 up-data:   ; docker compose -f infra/compose/docker-compose.data.yml --env-file .env up -d
 down-data: ; docker compose -f infra/compose/docker-compose.data.yml down
@@ -7,6 +7,9 @@ lint:      ; uv run ruff check . && uv run ruff format --check . && uv run mypy 
 test:      ; uv run pytest -q --cov=packages
 accept-real: ; REAL_STACK=1 uv run pytest tests/e2e/test_ingestion_real_stack.py -v
 data-dev:  ; uv run python -m data.download_cfpb --sample 5000
+index-hnsw: ; uv run python -m data.create_hnsw_index
+secrets-encrypt: ; sops --encrypt --in-place secrets/dev.yaml
+secrets-decrypt: ; uv run python scripts/render_env.py --force
 
 api:           ; uv run uvicorn apps.api.main:app --reload --host 0.0.0.0 --port 8000
 relay:         ; uv run python -m apps.workers.outbox_relay

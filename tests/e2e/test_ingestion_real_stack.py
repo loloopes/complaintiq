@@ -277,9 +277,9 @@ async def test_1_counts(
             )
         ).scalar_one()
     assert null_embs == 0
-    assert (
-        stuck == 0
-    ), "documents stuck in 'pending' for >10 min (worker down or lagging?)"
+    assert stuck == 0, (
+        "documents stuck in 'pending' for >10 min (worker down or lagging?)"
+    )
 
 
 async def test_2_idempotency(
